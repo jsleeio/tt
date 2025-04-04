@@ -32,7 +32,7 @@ _find() {
   # spaces in it. I *think* this approach is relatively safe
   # (can you have null chars in a unix path?)
   find "$_top_dir" -maxdepth 2 -type f -name .tt_title -print0 \
-    | while read -d $'\000' titlefile ; do 
+    | while read -rd $'\000' titlefile ; do 
         if grep -q "$1" "$titlefile" ; then
           basename "$(dirname "$titlefile")"
         fi
@@ -50,8 +50,7 @@ _try_id() {
 
 _enter_current_or_arg() {
   local dir id
-  id="$(_try_id "$1" || _try_id "$TTID")"
-  if ! [ "$?" == 0 ] ; then
+  if ! id="$(_try_id "$1" || _try_id "$TTID")" ; then
     _die "must be in a bucket shell or specify an ID of the form :abcdef"
   fi
   dir="$_top_dir/$id"
@@ -208,7 +207,6 @@ _newgo() {
     _die "can't find bucket ID, halp"
   fi
   local name="$1"
-  local base=""
   if [[ -z "$name" ]] ; then
     _die "newgo: must supply an unqualified module name"
   fi
@@ -216,7 +214,9 @@ _newgo() {
   if ! prefix="$(cat "$prefix_file")" ; then
     _die "please put a go module prefix like github.com/jsleeio/tt/go in $prefix_file"
   fi
-  mkdir "$name" && cd "$name" || _die "can't create Go module directory, halp"
+  mkdir "$name" || _die "can't create Go module directory, halp"
+  cd "$name"    || _die "can't chdir Go module directory, halp"
+  # shellcheck disable=SC2001
   go mod init "$(echo "$prefix" | sed 's,/$,,')/$id/$name"
 }
 
