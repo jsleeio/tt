@@ -184,7 +184,7 @@ _ls() {
 	a='[a-f0-9]'
 	(
 		printf 'DATE\tID\tDONE\tTITLE\n' ;
-		find "$_top_dir" -type d -maxdepth 1 -mindepth 1 -name "$a$a$a$a$a$a" | \
+		find "$_top_dir" -maxdepth 1 -mindepth 1 -type d -name "$a$a$a$a$a$a" | \
 			while read -r dir ; do
 				id="$(basename "$dir")"
 				read -r title < "$_top_dir/$id/$_title_file"
@@ -237,6 +237,12 @@ _help() {
 	printf 'usage: garbage-collect all "done" buckets\n'
 	printf '\ttt gc\n'
 }
+
+for prerequisite in column openssl ; do
+	if ! command -v "$prerequisite" 2> /dev/null > /dev/null; then
+		_die "missing prerequisite: $prerequisite"
+	fi
+done
 
 _init
 
